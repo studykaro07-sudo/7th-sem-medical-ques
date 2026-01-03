@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traumatology & Orthopedics - MCQ Practice</title>
+    <style>
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+        body {{ font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; padding: 20px; }}
+
+        .container {{ max-width: 800px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); overflow: hidden; }}
+
+        .header {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; }}
+        .header h1 {{ font-size: 2.2em; margin-bottom: 10px; }}
+        .back-btn {{ background: rgba(255,255,255,0.2); border: none; color: white; padding: 12px 24px; border-radius: 25px; cursor: pointer; font-size: 1em; margin-top: 15px; transition: all 0.3s; }}
+        .back-btn:hover {{ background: rgba(255,255,255,0.3); transform: scale(1.05); }}
+
+        .stats {{ display: flex; justify-content: space-between; padding: 20px 30px; background: #f8f9fa; border-bottom: 1px solid #eee; }}
+        .score {{ font-size: 1.3em; font-weight: bold; color: #333; }}
+        .progress {{ flex: 1; margin: 0 20px; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }}
+        .progress-bar {{ height: 100%; background: linear-gradient(90deg, #4CAF50, #8BC34A); width: 0%; transition: width 0.3s; }}
+
+        .question-container {{ padding: 40px 30px; }}
+        .question {{ font-size: 1.4em; margin-bottom: 25px; line-height: 1.5; color: #333; }}
+        .options {{ list-style: none; }}
+        .option {{ margin-bottom: 15px; padding: 18px 20px; background: #f8f9fa; border-radius: 12px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; font-size: 1.1em; }}
+        .option:hover {{ background: #e3f2fd; border-color: #2196F3; transform: translateX(5px); }}
+        .option.selected {{ background: #e8f5e8; border-color: #4CAF50; }}
+        .option.correct {{ background: #d4edda !important; border-color: #28a745 !important; color: #155724; }}
+        .option.incorrect {{ background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }}
+
+        .controls {{ display: flex; gap: 15px; justify-content: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; }}
+        .btn {{ padding: 12px 24px; border: none; border-radius: 25px; font-size: 1em; cursor: pointer; transition: all 0.3s; font-weight: 500; }}
+        .btn-primary {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }}
+        .btn-secondary {{ background: #6c757d; color: white; }}
+        .btn:disabled {{ opacity: 0.5; cursor: not-allowed; }}
+
+        .feedback {{ margin-top: 20px; padding: 15px; border-radius: 10px; font-weight: bold; text-align: center; display: none; }}
+        .feedback.correct {{ background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }}
+        .feedback.incorrect {{ background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }}
+
+        @media (max-width: 600px) {{
+            .stats {{ flex-direction: column; gap: 10px; text-align: center; }}
+            .question {{ font-size: 1.2em; }}
+            .controls {{ flex-direction: column; }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="subjectTitle">Traumatology & Orthopedics</h1>
+            <button class="back-btn" onclick="goHome()">← Back to Portal</button>
+        </div>
+
+        <div class="stats">
+            <div class="score" id="score">Score: <span id="scoreNum">0</span>/<span id="totalNum">0</span></div>
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </div>
+            <div id="questionNum">Q 1</div>
+        </div>
+
+        <div class="question-container">
+            <div class="question" id="questionText"></div>
+            <ul class="options" id="optionsList"></ul>
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" disabled>Previous</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+            <button class="btn btn-secondary" onclick="restartQuiz()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const subjectKey = 'traumatology';
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = [];
+
+        async function loadQuestions() {{
+            try {{
+                const response = await fetch('subjects.json');
+                const data = await response.json();
+                questions = data[subjectKey];
+                document.getElementById('totalNum').textContent = questions.length;
+                startQuiz();
+            }} catch (error) {{
+                alert('Error loading questions. Make sure subjects.json is in the same folder.');
+            }}
+        }}
+
+        function startQuiz() {{
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = new Array(questions.length).fill(false);
+            showQuestion();
+        }}
+
+        function showQuestion() {{
+            const q = questions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('questionNum').textContent = `Q ${{currentQuestionIndex + 1}}`;
+
+            // Shuffle options
+            const shuffledOptions = [...q.options];
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {{
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }}
+
+            // Track correct answer position after shuffle
+            const correctOptionIndex = q.correctIndex;
+            let correctShuffledIndex = shuffledOptions.findIndex((opt, index) => index === correctOptionIndex);
+
+            const optionsList = document.getElementById('optionsList');
+            optionsList.innerHTML = '';
+
+            shuffledOptions.forEach((option, index) => {{
+                const li = document.createElement('li');
+                li.className = 'option';
+                li.textContent = option;
+                li.onclick = () => selectAnswer(index === correctShuffledIndex);
+                optionsList.appendChild(li);
+            }});
+
+            updateUI();
+            document.getElementById('feedback').style.display = 'none';
+        }}
+
+        function selectAnswer(isCorrect) {{
+            if (answered[currentQuestionIndex]) return;
+
+            answered[currentQuestionIndex] = true;
+
+            if (isCorrect) {{
+                score++;
+            }}
+
+            // Highlight correct/incorrect
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, index) => {{
+                if (index === correctShuffledIndex) {{
+                    opt.classList.add('correct');
+                }} else if (opt.classList.contains('selected')) {{
+                    opt.classList.add('incorrect');
+                }}
+            }});
+
+            updateUI();
+            showFeedback(isCorrect);
+        }}
+
+        function showFeedback(isCorrect) {{
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = isCorrect ? '✅ Correct!' : '❌ Incorrect';
+            feedback.className = `feedback ${{isCorrect ? 'correct' : 'incorrect'}}`;
+            feedback.style.display = 'block';
+        }}
+
+        function updateUI() {{
+            document.getElementById('scoreNum').textContent = score;
+            const progress = (answered.filter(Boolean).length / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.textContent = currentQuestionIndex === questions.length - 1 ? 'Finish' : 'Next Question';
+        }}
+
+        function nextQuestion() {{
+            if (currentQuestionIndex < questions.length - 1) {{
+                currentQuestionIndex++;
+                showQuestion();
+            }} else {{
+                alert(`Quiz Complete! Final Score: ${{score}}/${{questions.length}} (${{(score/questions.length*100).toFixed(1)}}%)`);
+            }}
+        }}
+
+        function prevQuestion() {{
+            if (currentQuestionIndex > 0) {{
+                currentQuestionIndex--;
+                showQuestion();
+            }}
+        }}
+
+        function restartQuiz() {{
+            startQuiz();
+        }}
+
+        function goHome() {{
+            window.location.href = 'index.html';
+        }}
+
+        // Load quiz when page loads
+        window.onload = loadQuestions;
+    </script>
+</body>
+</html>

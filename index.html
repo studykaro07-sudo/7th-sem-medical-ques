@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical MCQ Portal</title>
+    <style>
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }}
+
+        .container {{ max-width: 900px; margin: 0 auto; padding: 20px; }}
+
+        .header {{ text-align: center; color: white; margin-bottom: 40px; }}
+        .header h1 {{ font-size: 2.5em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }}
+        .header p {{ font-size: 1.2em; opacity: 0.9; }}
+
+        .subjects-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }}
+
+        .subject-card {{ background: white; border-radius: 15px; padding: 30px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }}
+        .subject-card:hover {{ transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }}
+        .subject-card h3 {{ font-size: 1.8em; margin-bottom: 10px; color: #333; }}
+        .subject-card .count {{ font-size: 3em; font-weight: bold; color: #667eea; margin-bottom: 15px; }}
+        .subject-card p {{ color: #666; }}
+
+        .subject-card.trauma {{ border-top: 5px solid #ff6b6b; }}
+        .subject-card.therapy {{ border-top: 5px solid #4ecdc4; }}
+        .subject-card.obgyn {{ border-top: 5px solid #ffe66d; }}
+        .subject-card.surgery {{ border-top: 5px solid #95e1d3; }}
+
+        @media (max-width: 768px) {{
+            .subjects-grid {{ grid-template-columns: 1fr; }}
+            .header h1 {{ font-size: 2em; }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Medical MCQ Portal</h1>
+            <p>Practice with 800+ randomized questions across 4 subjects</p>
+        </div>
+
+        <div class="subjects-grid">
+            <div class="subject-card trauma" onclick="openSubject('traumatology')">
+                <h3>🩺 Traumatology</h3>
+                <div class="count">200</div>
+                <p>Orthopedics & Trauma</p>
+            </div>
+
+            <div class="subject-card therapy" onclick="openSubject('therapy')">
+                <h3>💊 Therapy</h3>
+                <div class="count">200</div>
+                <p>Internal Medicine</p>
+            </div>
+
+            <div class="subject-card obgyn" onclick="openSubject('obstetrics-gynecology')">
+                <h3>🤰 Obstetrics & Gynecology</h3>
+                <div class="count">200</div>
+                <p>Obstetrics & Gynecology</p>
+            </div>
+
+            <div class="subject-card surgery" onclick="openSubject('surgery')">
+                <h3>🔪 Surgical Diseases</h3>
+                <div class="count">200</div>
+                <p>Surgery</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openSubject(subject) {{
+            window.location.href = subject + '.html';
+        }}
+    </script>
+</body>
+</html>
